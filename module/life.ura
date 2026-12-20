@@ -1,0 +1,21 @@
+fn verify() bool:
+    err i8[] = []
+    bad i32 = LLVMVerifyModule(self.module, llvm::returnStatus, &err)
+    live bool = err != []
+    if live:
+        LLVMDisposeMessage(err)
+    return bad == 0
+
+fn print() String:
+    text i8[] = LLVMPrintModuleToString(self.module)
+    out String = text
+    LLVMDisposeMessage(text)
+    return out
+
+fn write(path String) bool:
+    err i8[] = []
+    bad i32 = LLVMPrintModuleToFile(self.module, path.chars(), &err)
+    live bool = err != []
+    if live:
+        LLVMDisposeMessage(err)
+    return bad == 0

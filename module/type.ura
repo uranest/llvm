@@ -1,0 +1,28 @@
+fn voidType() LLVMType:
+    return asLLVMType(LLVMVoidTypeInContext(self.ctx))
+
+fn intType(bits u32) LLVMType:
+    return asLLVMType(LLVMIntTypeInContext(self.ctx, bits))
+
+fn ptrType(ty LLVMType) LLVMType:
+    return asLLVMType(LLVMPointerType(ty.raw, 0))
+
+fn fnType(ret LLVMType, params Array<LLVMType>, varg bool) LLVMType:
+    flag i32 = 0
+    if varg:
+        flag = 1
+    raw Array<i8[]> = rawLLVMTypes(params)
+    return asLLVMType(LLVMFunctionType(ret.raw, raw.data, raw.size as u32, flag))
+
+fn f32Type() LLVMType:
+    return asLLVMType(LLVMFloatTypeInContext(self.ctx))
+
+fn f64Type() LLVMType:
+    return asLLVMType(LLVMDoubleTypeInContext(self.ctx))
+
+fn namedStruct(name String) LLVMType:
+    return asLLVMType(LLVMStructCreateNamed(self.ctx, name.chars()))
+
+fn setBody(ty LLVMType, fields Array<LLVMType>):
+    raw Array<i8[]> = rawLLVMTypes(fields)
+    LLVMStructSetBody(ty.raw, raw.data, raw.size as u32, 0)

@@ -1,0 +1,6 @@
+use "@/core"
+
+@if has("LLVM"):
+    use "./bindings"
+    use "./module"
+@end

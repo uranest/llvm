@@ -1,0 +1,20 @@
+fn constInt(ty LLVMType, n u64) LLVMValue:
+    return asLLVMValue(LLVMConstInt(ty.raw, n, 0))
+
+fn constReal(ty LLVMType, n f64) LLVMValue:
+    return asLLVMValue(LLVMConstReal(ty.raw, n))
+
+fn constText(ty LLVMType, text String) LLVMValue:
+    return asLLVMValue(LLVMConstRealOfString(ty.raw, text.chars()))
+
+fn strPtr(text String) LLVMValue:
+    return asLLVMValue(LLVMBuildGlobalStringPtr(self.builder, text.chars(), ""))
+
+fn global(ty LLVMType, name String) LLVMValue:
+    return asLLVMValue(LLVMAddGlobal(self.module, ty.raw, name.chars()))
+
+fn nullPtr(ty LLVMType) LLVMValue:
+    return asLLVMValue(LLVMConstPointerNull(ty.raw))
+
+fn zero(ty LLVMType) LLVMValue:
+    return asLLVMValue(LLVMConstNull(ty.raw))

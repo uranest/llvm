@@ -1,6 +1,0 @@
-use "@/core"
-
-@if has("LLVM-12"):
-    use "./llvm/bindings"
-    use "./llvm/llvm"
-@end

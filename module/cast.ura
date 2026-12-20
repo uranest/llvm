@@ -1,0 +1,20 @@
+fn trunc(value LLVMValue, ty LLVMType) LLVMValue:
+    return asLLVMValue(LLVMBuildTrunc(self.builder, value.raw, ty.raw, ""))
+
+fn zext(value LLVMValue, ty LLVMType) LLVMValue:
+    return asLLVMValue(LLVMBuildZExt(self.builder, value.raw, ty.raw, ""))
+
+fn sext(value LLVMValue, ty LLVMType) LLVMValue:
+    return asLLVMValue(LLVMBuildSExt(self.builder, value.raw, ty.raw, ""))
+
+fn bitcast(value LLVMValue, ty LLVMType) LLVMValue:
+    return asLLVMValue(LLVMBuildBitCast(self.builder, value.raw, ty.raw, ""))
+
+fn fptosi(value LLVMValue, ty LLVMType) LLVMValue:
+    return asLLVMValue(LLVMBuildFPToSI(self.builder, value.raw, ty.raw, ""))
+
+fn sitofp(value LLVMValue, ty LLVMType) LLVMValue:
+    return asLLVMValue(LLVMBuildSIToFP(self.builder, value.raw, ty.raw, ""))
+
+fn ptrtoint(value LLVMValue, ty LLVMType) LLVMValue:
+    return asLLVMValue(LLVMBuildPtrToInt(self.builder, value.raw, ty.raw, ""))

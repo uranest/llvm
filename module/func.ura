@@ -1,0 +1,23 @@
+fn addFn(name String, ty LLVMType) LLVMValue:
+    found i8[] = LLVMGetNamedFunction(self.module, name.chars())
+    if found != []:
+        return asLLVMValue(found)
+    return asLLVMValue(LLVMAddFunction(self.module, name.chars(), ty.raw))
+
+fn block(func LLVMValue, name String) LLVMBlock:
+    return asLLVMBlock(LLVMAppendBasicBlockInContext(self.ctx, func.raw, name.chars()))
+
+fn at(block LLVMBlock):
+    LLVMPositionBuilderAtEnd(self.builder, block.raw)
+
+fn param(func LLVMValue, index u32) LLVMValue:
+    return asLLVMValue(LLVMGetParam(func.raw, index))
+
+fn here() LLVMBlock:
+    return asLLVMBlock(LLVMGetInsertBlock(self.builder))
+
+fn parent() LLVMValue:
+    return asLLVMValue(LLVMGetBasicBlockParent(self.here().raw))
+
+fn closed() bool:
+    return LLVMGetBasicBlockTerminator(self.here().raw) != []

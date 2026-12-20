@@ -1,4 +1,32 @@
-link "LLVM-12"
+@if has("LLVM-23"):
+    link "LLVM-23"
+@elif has("LLVM-22"):
+    link "LLVM-22"
+@elif has("LLVM-21"):
+    link "LLVM-21"
+@elif has("LLVM-20"):
+    link "LLVM-20"
+@elif has("LLVM-19"):
+    link "LLVM-19"
+@elif has("LLVM-18"):
+    link "LLVM-18"
+@elif has("LLVM-17"):
+    link "LLVM-17"
+@elif has("LLVM-16"):
+    link "LLVM-16"
+@elif has("LLVM-15"):
+    link "LLVM-15"
+@elif has("LLVM-14"):
+    link "LLVM-14"
+@elif has("LLVM-13"):
+    link "LLVM-13"
+@elif has("LLVM-12"):
+    link "LLVM-12"
+@elif has("LLVM"):
+    link "LLVM"
+@else:
+    @error "LLVM library not found" "install LLVM 12 or newer"
+@end
 
 proto LLVMContextCreate() i8[]
 proto LLVMContextDispose(ctx i8[])
