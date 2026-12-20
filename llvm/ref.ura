@@ -1,0 +1,48 @@
+struct LLVMType:
+    raw i8[]
+
+struct LLVMValue:
+    raw i8[]
+
+struct LLVMBlock:
+    raw i8[]
+
+fn as_llvm_type(raw i8[]) LLVMType:
+    item LLVMType
+    item.raw = raw
+    return item
+
+fn as_llvm_value(raw i8[]) LLVMValue:
+    item LLVMValue
+    item.raw = raw
+    return item
+
+fn as_llvm_block(raw i8[]) LLVMBlock:
+    item LLVMBlock
+    item.raw = raw
+    return item
+
+fn raw_llvm_types(items Array<LLVMType>) Array<i8[]>:
+    out Array<i8[]>
+    i i32 = 0
+    while i < items.size:
+        out.push(items[i].raw)
+        i += 1
+    return out
+
+fn raw_llvm_values(items Array<LLVMValue>) Array<i8[]>:
+    out Array<i8[]>
+    i i32 = 0
+    while i < items.size:
+        out.push(items[i].raw)
+        i += 1
+    return out
+
+operator = (left &LLVMType, right &LLVMType):
+    left.raw = right.raw
+
+operator = (left &LLVMValue, right &LLVMValue):
+    left.raw = right.raw
+
+operator = (left &LLVMBlock, right &LLVMBlock):
+    left.raw = right.raw

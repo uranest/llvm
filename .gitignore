@@ -1,0 +1,5 @@
+main
+smoke_bin
+*.ll
+*.o
+deps/

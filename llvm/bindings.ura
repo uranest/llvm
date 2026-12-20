@@ -1,0 +1,92 @@
+link "LLVM-12"
+
+proto LLVMContextCreate() i8[]
+proto LLVMContextDispose(ctx i8[])
+proto LLVMModuleCreateWithNameInContext(name i8[], ctx i8[]) i8[]
+proto LLVMDisposeModule(module i8[])
+proto LLVMPrintModuleToString(module i8[]) i8[]
+proto LLVMPrintModuleToFile(module i8[], path i8[], err &i8[]) i32
+proto LLVMDisposeMessage(text i8[])
+proto LLVMCreateBuilderInContext(ctx i8[]) i8[]
+proto LLVMDisposeBuilder(builder i8[])
+proto LLVMVerifyModule(module i8[], action i32, err &i8[]) i32
+
+proto LLVMVoidTypeInContext(ctx i8[]) i8[]
+proto LLVMInt1TypeInContext(ctx i8[]) i8[]
+proto LLVMInt8TypeInContext(ctx i8[]) i8[]
+proto LLVMInt16TypeInContext(ctx i8[]) i8[]
+proto LLVMInt32TypeInContext(ctx i8[]) i8[]
+proto LLVMInt64TypeInContext(ctx i8[]) i8[]
+proto LLVMIntTypeInContext(ctx i8[], bits u32) i8[]
+proto LLVMPointerType(ty i8[], space u32) i8[]
+proto LLVMFunctionType(ret i8[], params i8[][], count u32, varg i32) i8[]
+
+proto LLVMAddFunction(module i8[], name i8[], ty i8[]) i8[]
+proto LLVMGetNamedFunction(module i8[], name i8[]) i8[]
+proto LLVMGetNamedGlobal(module i8[], name i8[]) i8[]
+proto LLVMAppendBasicBlockInContext(ctx i8[], func i8[], name i8[]) i8[]
+proto LLVMPositionBuilderAtEnd(builder i8[], block i8[])
+proto LLVMConstInt(ty i8[], n u64, extend i32) i8[]
+proto LLVMBuildRet(builder i8[], value i8[]) i8[]
+proto LLVMBuildRetVoid(builder i8[]) i8[]
+proto LLVMBuildBr(builder i8[], dest i8[]) i8[]
+proto LLVMBuildCondBr(builder i8[], cond i8[], then_bb i8[], else_bb i8[]) i8[]
+proto LLVMBuildAdd(builder i8[], left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildSub(builder i8[], left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildMul(builder i8[], left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildAlloca(builder i8[], ty i8[], name i8[]) i8[]
+proto LLVMBuildLoad2(builder i8[], ty i8[], ptr i8[], name i8[]) i8[]
+proto LLVMBuildStore(builder i8[], value i8[], ptr i8[]) i8[]
+proto LLVMBuildICmp(builder i8[], pred i32, left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildCall2(builder i8[], ty i8[], func i8[], args i8[][], count u32, name i8[]) i8[]
+proto LLVMGetParam(func i8[], index u32) i8[]
+proto LLVMBuildSDiv(builder i8[], left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildUDiv(builder i8[], left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildSRem(builder i8[], left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildURem(builder i8[], left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildAnd(builder i8[], left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildOr(builder i8[], left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildXor(builder i8[], left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildShl(builder i8[], left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildAShr(builder i8[], left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildLShr(builder i8[], left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildNeg(builder i8[], value i8[], name i8[]) i8[]
+proto LLVMBuildNot(builder i8[], value i8[], name i8[]) i8[]
+proto LLVMBuildTrunc(builder i8[], value i8[], ty i8[], name i8[]) i8[]
+proto LLVMBuildZExt(builder i8[], value i8[], ty i8[], name i8[]) i8[]
+proto LLVMBuildSExt(builder i8[], value i8[], ty i8[], name i8[]) i8[]
+proto LLVMBuildBitCast(builder i8[], value i8[], ty i8[], name i8[]) i8[]
+proto LLVMBuildInBoundsGEP2(builder i8[], ty i8[], ptr i8[], index i8[][], count u32, name i8[]) i8[]
+proto LLVMBuildGlobalStringPtr(builder i8[], text i8[], name i8[]) i8[]
+proto LLVMAddGlobal(module i8[], ty i8[], name i8[]) i8[]
+proto LLVMSetInitializer(global i8[], value i8[])
+proto LLVMSetTarget(module i8[], triple i8[])
+proto LLVMGetDefaultTargetTriple() i8[]
+proto LLVMInitializeX86TargetInfo()
+proto LLVMInitializeX86Target()
+proto LLVMInitializeX86AsmPrinter()
+proto LLVMFloatTypeInContext(ctx i8[]) i8[]
+proto LLVMDoubleTypeInContext(ctx i8[]) i8[]
+proto LLVMConstReal(ty i8[], n f64) i8[]
+proto LLVMBuildFAdd(builder i8[], left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildFSub(builder i8[], left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildFMul(builder i8[], left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildFDiv(builder i8[], left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildFCmp(builder i8[], pred i32, left i8[], right i8[], name i8[]) i8[]
+proto LLVMBuildFPToSI(builder i8[], value i8[], ty i8[], name i8[]) i8[]
+proto LLVMBuildSIToFP(builder i8[], value i8[], ty i8[], name i8[]) i8[]
+proto LLVMBuildFNeg(builder i8[], value i8[], name i8[]) i8[]
+proto LLVMConstRealOfString(ty i8[], text i8[]) i8[]
+proto LLVMGetInsertBlock(builder i8[]) i8[]
+proto LLVMGetBasicBlockParent(block i8[]) i8[]
+proto LLVMGetBasicBlockTerminator(block i8[]) i8[]
+proto LLVMStructCreateNamed(ctx i8[], name i8[]) i8[]
+proto LLVMStructSetBody(ty i8[], fields i8[][], count u32, packed i32)
+proto LLVMBuildStructGEP2(builder i8[], ty i8[], ptr i8[], index u32, name i8[]) i8[]
+proto LLVMConstPointerNull(ty i8[]) i8[]
+proto LLVMGetFirstInstruction(block i8[]) i8[]
+proto LLVMPositionBuilderBefore(builder i8[], instr i8[])
+proto LLVMConstNull(ty i8[]) i8[]
+proto LLVMBuildPtrToInt(builder i8[], value i8[], ty i8[], name i8[]) i8[]
+proto LLVMBuildMemCpy(builder i8[], dst i8[], dst_align u32, src i8[], src_align u32, size i8[]) i8[]
+proto LLVMBuildMemSet(builder i8[], ptr i8[], value i8[], size i8[], align u32) i8[]

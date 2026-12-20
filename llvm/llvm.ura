@@ -1,0 +1,308 @@
+use "./ref"
+
+mod llvm:
+    RETURN_STATUS i32 = 2
+    EQ i32 = 32
+    NE i32 = 33
+    UGT i32 = 34
+    UGE i32 = 35
+    ULT i32 = 36
+    ULE i32 = 37
+    SGT i32 = 38
+    SGE i32 = 39
+    SLT i32 = 40
+    SLE i32 = 41
+    OEQ i32 = 1
+    OGT i32 = 2
+    OGE i32 = 3
+    OLT i32 = 4
+    OLE i32 = 5
+    UNE i32 = 14
+
+struct Llvm:
+    ctx i8[]
+    module i8[]
+    builder i8[]
+
+    pub fn create(name String) Llvm:
+        llvm Llvm
+        llvm.ctx = LLVMContextCreate()
+        llvm.module = LLVMModuleCreateWithNameInContext(name.chars(), llvm.ctx)
+        llvm.builder = LLVMCreateBuilderInContext(llvm.ctx)
+
+        LLVMInitializeX86TargetInfo()
+        LLVMInitializeX86Target()
+        LLVMInitializeX86AsmPrinter()
+        triple i8[] = LLVMGetDefaultTargetTriple()
+        LLVMSetTarget(llvm.module, triple)
+        LLVMDisposeMessage(triple)
+        return llvm
+
+    fn void_type() LLVMType:
+        return as_llvm_type(LLVMVoidTypeInContext(self.ctx))
+
+    fn int_type(bits u32) LLVMType:
+        return as_llvm_type(LLVMIntTypeInContext(self.ctx, bits))
+
+    fn ptr_type(ty LLVMType) LLVMType:
+        return as_llvm_type(LLVMPointerType(ty.raw, 0))
+
+    fn fn_type(ret LLVMType, params Array<LLVMType>, varg bool) LLVMType:
+        flag i32 = 0
+        if varg:
+            flag = 1
+        raw Array<i8[]> = raw_llvm_types(params)
+        return as_llvm_type(LLVMFunctionType(ret.raw, raw.data, raw.size as u32, flag))
+
+    fn add_fn(name String, ty LLVMType) LLVMValue:
+        found i8[] = LLVMGetNamedFunction(self.module, name.chars())
+        if found != []:
+            return as_llvm_value(found)
+        return as_llvm_value(LLVMAddFunction(self.module, name.chars(), ty.raw))
+
+    fn block(func LLVMValue, name String) LLVMBlock:
+        return as_llvm_block(LLVMAppendBasicBlockInContext(self.ctx, func.raw, name.chars()))
+
+    fn at(block LLVMBlock):
+        LLVMPositionBuilderAtEnd(self.builder, block.raw)
+
+    fn const_int(ty LLVMType, n u64) LLVMValue:
+        return as_llvm_value(LLVMConstInt(ty.raw, n, 0))
+
+    fn ret(value LLVMValue):
+        LLVMBuildRet(self.builder, value.raw)
+
+    fn ret_void():
+        LLVMBuildRetVoid(self.builder)
+
+    fn br(dest LLVMBlock):
+        LLVMBuildBr(self.builder, dest.raw)
+
+    fn cond_br(cond LLVMValue, then_bb LLVMBlock, else_bb LLVMBlock):
+        LLVMBuildCondBr(self.builder, cond.raw, then_bb.raw, else_bb.raw)
+
+    fn add(left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildAdd(self.builder, left.raw, right.raw, ""))
+
+    fn sub(left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildSub(self.builder, left.raw, right.raw, ""))
+
+    fn mul(left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildMul(self.builder, left.raw, right.raw, ""))
+
+    fn alloca(ty LLVMType, name String) LLVMValue:
+        return as_llvm_value(LLVMBuildAlloca(self.builder, ty.raw, name.chars()))
+
+    fn argc_slot() LLVMValue:
+        found i8[] = LLVMGetNamedGlobal(self.module, "ura_argc")
+        if found != []:
+            return as_llvm_value(found)
+        g i8[] = LLVMAddGlobal(self.module, LLVMInt32TypeInContext(self.ctx), "ura_argc")
+        LLVMSetInitializer(g, LLVMConstInt(LLVMInt32TypeInContext(self.ctx), 0, 0))
+        return as_llvm_value(g)
+
+    fn argv_slot() LLVMValue:
+        found i8[] = LLVMGetNamedGlobal(self.module, "ura_argv")
+        if found != []:
+            return as_llvm_value(found)
+        ty i8[] = LLVMPointerType(LLVMPointerType(LLVMInt8TypeInContext(self.ctx), 0), 0)
+        g i8[] = LLVMAddGlobal(self.module, ty, "ura_argv")
+        LLVMSetInitializer(g, LLVMConstPointerNull(ty))
+        return as_llvm_value(g)
+
+    fn alloca_in(block LLVMBlock, ty LLVMType, name String) LLVMValue:
+        here i8[] = LLVMGetInsertBlock(self.builder)
+        first i8[] = LLVMGetFirstInstruction(block.raw)
+        if first != []:
+            LLVMPositionBuilderBefore(self.builder, first)
+        else:
+            LLVMPositionBuilderAtEnd(self.builder, block.raw)
+        slot i8[] = LLVMBuildAlloca(self.builder, ty.raw, name.chars())
+        LLVMPositionBuilderAtEnd(self.builder, here)
+        return as_llvm_value(slot)
+
+    fn load(ty LLVMType, ptr LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildLoad2(self.builder, ty.raw, ptr.raw, ""))
+
+    fn store(value LLVMValue, ptr LLVMValue):
+        LLVMBuildStore(self.builder, value.raw, ptr.raw)
+
+    fn icmp(pred i32, left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildICmp(self.builder, pred, left.raw, right.raw, ""))
+
+    fn call(ty LLVMType, func LLVMValue, args Array<LLVMValue>) LLVMValue:
+        raw Array<i8[]> = raw_llvm_values(args)
+        return as_llvm_value(LLVMBuildCall2(self.builder, ty.raw, func.raw, raw.data, raw.size as u32, ""))
+
+    fn param(func LLVMValue, index u32) LLVMValue:
+        return as_llvm_value(LLVMGetParam(func.raw, index))
+
+    fn sdiv(left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildSDiv(self.builder, left.raw, right.raw, ""))
+
+    fn udiv(left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildUDiv(self.builder, left.raw, right.raw, ""))
+
+    fn srem(left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildSRem(self.builder, left.raw, right.raw, ""))
+
+    fn urem(left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildURem(self.builder, left.raw, right.raw, ""))
+
+    fn bit_and(left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildAnd(self.builder, left.raw, right.raw, ""))
+
+    fn bit_or(left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildOr(self.builder, left.raw, right.raw, ""))
+
+    fn xor(left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildXor(self.builder, left.raw, right.raw, ""))
+
+    fn shl(left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildShl(self.builder, left.raw, right.raw, ""))
+
+    fn ashr(left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildAShr(self.builder, left.raw, right.raw, ""))
+
+    fn lshr(left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildLShr(self.builder, left.raw, right.raw, ""))
+
+    fn neg(value LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildNeg(self.builder, value.raw, ""))
+
+    fn bnot(value LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildNot(self.builder, value.raw, ""))
+
+    fn trunc(value LLVMValue, ty LLVMType) LLVMValue:
+        return as_llvm_value(LLVMBuildTrunc(self.builder, value.raw, ty.raw, ""))
+
+    fn zext(value LLVMValue, ty LLVMType) LLVMValue:
+        return as_llvm_value(LLVMBuildZExt(self.builder, value.raw, ty.raw, ""))
+
+    fn sext(value LLVMValue, ty LLVMType) LLVMValue:
+        return as_llvm_value(LLVMBuildSExt(self.builder, value.raw, ty.raw, ""))
+
+    fn bitcast(value LLVMValue, ty LLVMType) LLVMValue:
+        return as_llvm_value(LLVMBuildBitCast(self.builder, value.raw, ty.raw, ""))
+
+    fn gep(ty LLVMType, ptr LLVMValue, index Array<LLVMValue>) LLVMValue:
+        raw Array<i8[]> = raw_llvm_values(index)
+        return as_llvm_value(LLVMBuildInBoundsGEP2(self.builder, ty.raw, ptr.raw, raw.data, raw.size as u32, ""))
+
+    fn str_ptr(text String) LLVMValue:
+        return as_llvm_value(LLVMBuildGlobalStringPtr(self.builder, text.chars(), ""))
+
+    fn global(ty LLVMType, name String) LLVMValue:
+        return as_llvm_value(LLVMAddGlobal(self.module, ty.raw, name.chars()))
+
+    fn f32_type() LLVMType:
+        return as_llvm_type(LLVMFloatTypeInContext(self.ctx))
+
+    fn f64_type() LLVMType:
+        return as_llvm_type(LLVMDoubleTypeInContext(self.ctx))
+
+    fn const_real(ty LLVMType, n f64) LLVMValue:
+        return as_llvm_value(LLVMConstReal(ty.raw, n))
+
+    fn fadd(left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildFAdd(self.builder, left.raw, right.raw, ""))
+
+    fn fsub(left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildFSub(self.builder, left.raw, right.raw, ""))
+
+    fn fmul(left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildFMul(self.builder, left.raw, right.raw, ""))
+
+    fn fdiv(left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildFDiv(self.builder, left.raw, right.raw, ""))
+
+    fn fcmp(pred i32, left LLVMValue, right LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildFCmp(self.builder, pred, left.raw, right.raw, ""))
+
+    fn fptosi(value LLVMValue, ty LLVMType) LLVMValue:
+        return as_llvm_value(LLVMBuildFPToSI(self.builder, value.raw, ty.raw, ""))
+
+    fn sitofp(value LLVMValue, ty LLVMType) LLVMValue:
+        return as_llvm_value(LLVMBuildSIToFP(self.builder, value.raw, ty.raw, ""))
+
+    fn fneg(value LLVMValue) LLVMValue:
+        return as_llvm_value(LLVMBuildFNeg(self.builder, value.raw, ""))
+
+    fn const_text(ty LLVMType, text String) LLVMValue:
+        return as_llvm_value(LLVMConstRealOfString(ty.raw, text.chars()))
+
+    fn here() LLVMBlock:
+        return as_llvm_block(LLVMGetInsertBlock(self.builder))
+
+    fn parent() LLVMValue:
+        return as_llvm_value(LLVMGetBasicBlockParent(self.here().raw))
+
+    fn closed() bool:
+        return LLVMGetBasicBlockTerminator(self.here().raw) != []
+
+    fn named_struct(name String) LLVMType:
+        return as_llvm_type(LLVMStructCreateNamed(self.ctx, name.chars()))
+
+    fn set_body(ty LLVMType, fields Array<LLVMType>):
+        raw Array<i8[]> = raw_llvm_types(fields)
+        LLVMStructSetBody(ty.raw, raw.data, raw.size as u32, 0)
+
+    fn field_ptr(ty LLVMType, ptr LLVMValue, index u32) LLVMValue:
+        return as_llvm_value(LLVMBuildStructGEP2(self.builder, ty.raw, ptr.raw, index, ""))
+
+    fn null_ptr(ty LLVMType) LLVMValue:
+        return as_llvm_value(LLVMConstPointerNull(ty.raw))
+
+    fn zero(ty LLVMType) LLVMValue:
+        return as_llvm_value(LLVMConstNull(ty.raw))
+
+    fn ptrtoint(value LLVMValue, ty LLVMType) LLVMValue:
+        return as_llvm_value(LLVMBuildPtrToInt(self.builder, value.raw, ty.raw, ""))
+
+    fn memcpy(dst LLVMValue, src LLVMValue, size LLVMValue):
+        LLVMBuildMemCpy(self.builder, dst.raw, 1, src.raw, 1, size.raw)
+
+    fn memset(ptr LLVMValue, value LLVMValue, size LLVMValue):
+        LLVMBuildMemSet(self.builder, ptr.raw, value.raw, size.raw, 1)
+
+    fn verify() bool:
+        err i8[] = []
+        bad i32 = LLVMVerifyModule(self.module, llvm::RETURN_STATUS, &err)
+        if err != []:
+            LLVMDisposeMessage(err)
+        return bad == 0
+
+    fn print() String:
+        text i8[] = LLVMPrintModuleToString(self.module)
+        out String = text
+        LLVMDisposeMessage(text)
+        return out
+
+    fn write(path String) bool:
+        err i8[] = []
+        bad i32 = LLVMPrintModuleToFile(self.module, path.chars(), &err)
+        if err != []:
+            LLVMDisposeMessage(err)
+        return bad == 0
+
+operator = (left &Llvm, right &Llvm):
+    if left.ctx != []:
+        LLVMDisposeBuilder(left.builder)
+        LLVMDisposeModule(left.module)
+        LLVMContextDispose(left.ctx)
+    left.ctx = right.ctx
+    left.module = right.module
+    left.builder = right.builder
+    right.ctx = []
+    right.module = []
+    right.builder = []
+
+operator clean(llvm &Llvm):
+    if llvm.ctx == []:
+        return
+    LLVMDisposeBuilder(llvm.builder)
+    LLVMDisposeModule(llvm.module)
+    LLVMContextDispose(llvm.ctx)
+    llvm.builder = []
+    llvm.module = []
+    llvm.ctx = []
