@@ -1,5 +1,8 @@
+deps/
+core
 main
-smoke_bin
 *.ll
 *.o
-deps/
+*.ucg
+*.ast
+.DS_Store
