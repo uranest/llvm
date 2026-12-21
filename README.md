@@ -43,6 +43,15 @@ ura main.ura
 ./main
 ```
 
+## Native library
+
+```
+make          # install LLVM if it is missing, any OS and arch
+make check
+```
+
+If LLVM is missing, the package prints `llvm: library not found` and skips the bindings.
+
 ## Layout
 
 ```

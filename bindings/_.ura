@@ -1,3 +1,5 @@
+use "@/core"
+
 @if has("LLVM-23"):
     link "LLVM-23"
 @elif has("LLVM-22"):
@@ -25,7 +27,7 @@
 @elif has("LLVM"):
     link "LLVM"
 @else:
-    @error "LLVM library not found" "install LLVM 12 or newer"
+    io::err("llvm: library not found\n")
 @end
 
 proto LLVMContextCreate() i8[]

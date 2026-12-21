@@ -3,4 +3,6 @@ use "@/core"
 @if has("LLVM"):
     use "./bindings"
     use "./module"
+@else:
+    io::err("llvm: library not found\n")
 @end
