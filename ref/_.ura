@@ -24,18 +24,14 @@ fn asLLVMBlock(raw i8[]) LLVMBlock:
 
 fn rawLLVMTypes(items Array<LLVMType>) Array<i8[]>:
     out Array<i8[]>
-    i i32 = 0
-    while i < items.size:
+    for i in Range::new(0, items.size):
         out.push(items[i].raw)
-        i += 1
     return out
 
 fn rawLLVMValues(items Array<LLVMValue>) Array<i8[]>:
     out Array<i8[]>
-    i i32 = 0
-    while i < items.size:
+    for i in Range::new(0, items.size):
         out.push(items[i].raw)
-        i += 1
     return out
 
 operator = (left &LLVMType, right &LLVMType):

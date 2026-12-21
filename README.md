@@ -20,7 +20,7 @@ use "@/core"
 use "@/llvm"
 
 fn main() i32:
-    llvm LLVM = LLVM::create("hello")
+    llvm LLVM = LLVM::new("hello")
     i32t LLVMType = llvm.intType(32)
     params Array<LLVMType>
     fty LLVMType = llvm.fnType(i32t, params, False)
@@ -53,3 +53,8 @@ module/           LLVM builder
                   type.ura func.ura data.ura mem.ura
                   flow.ura math.ura cast.ura life.ura
 ```
+
+## Examples
+
+This is a reusable library. It stays in [uranest](https://github.com/uranest).
+Apps and demos that use it live on [mohammedhrima](https://github.com/mohammedhrima).

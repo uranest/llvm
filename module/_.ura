@@ -24,7 +24,7 @@ struct LLVM:
     module i8[]
     builder i8[]
 
-    pub fn create(name String) LLVM:
+    pub fn new(name String) LLVM:
         llvm LLVM
         llvm.ctx = LLVMContextCreate()
         llvm.module = LLVMModuleCreateWithNameInContext(name.chars(), llvm.ctx)
