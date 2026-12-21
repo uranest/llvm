@@ -54,7 +54,8 @@ module/           LLVM builder
                   flow.ura math.ura cast.ura life.ura
 ```
 
-## Examples
+## Used by
 
-This is a reusable library. It stays in [uranest](https://github.com/uranest).
-Apps and demos that use it live on [mohammedhrima](https://github.com/mohammedhrima).
+This library stays in [uranest](https://github.com/uranest). These apps use it:
+
+No demo app in this tree uses it yet.
