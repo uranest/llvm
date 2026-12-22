@@ -1,28 +1,48 @@
 fn voidType() LLVMType:
-    return asLLVMType(LLVMVoidTypeInContext(self.ctx))
+    return asType(LLVMVoidTypeInContext(self.ctx))
 
-fn intType(bits u32) LLVMType:
-    return asLLVMType(LLVMIntTypeInContext(self.ctx, bits))
+fn int(bits u32) LLVMType:
+    return asType(LLVMIntTypeInContext(self.ctx, bits))
 
-fn ptrType(ty LLVMType) LLVMType:
-    return asLLVMType(LLVMPointerType(ty.raw, 0))
+fn ptr(ty LLVMType) LLVMType:
+    return asType(LLVMPointerType(ty.raw, 0))
 
-fn fnType(ret LLVMType, params Array<LLVMType>, varg bool) LLVMType:
+fn func(ret LLVMType, params Array<LLVMType>, varg bool) LLVMType:
     flag i32 = 0
     if varg:
         flag = 1
-    raw Array<i8[]> = rawLLVMTypes(params)
-    return asLLVMType(LLVMFunctionType(ret.raw, raw.data, raw.size as u32, flag))
+    raw Array<i8[]> = rawTypes(params)
+    return asType(LLVMFunctionType(ret.raw, raw.data, raw.size as u32, flag))
 
-fn f32Type() LLVMType:
-    return asLLVMType(LLVMFloatTypeInContext(self.ctx))
+fn float(bits i32) LLVMType:
+    if bits == 16:
+        return asType(LLVMHalfTypeInContext(self.ctx))
+    if bits == 32:
+        return asType(LLVMFloatTypeInContext(self.ctx))
+    if bits == 64:
+        return asType(LLVMDoubleTypeInContext(self.ctx))
+    if bits == 80:
+        return asType(LLVMX86FP80TypeInContext(self.ctx))
+    return asType(LLVMFP128TypeInContext(self.ctx))
 
-fn f64Type() LLVMType:
-    return asLLVMType(LLVMDoubleTypeInContext(self.ctx))
+fn named(name String) LLVMType:
+    return asType(LLVMStructCreateNamed(self.ctx, name.chars()))
 
-fn namedStruct(name String) LLVMType:
-    return asLLVMType(LLVMStructCreateNamed(self.ctx, name.chars()))
-
-fn setBody(ty LLVMType, fields Array<LLVMType>):
-    raw Array<i8[]> = rawLLVMTypes(fields)
+fn body(ty LLVMType, fields Array<LLVMType>):
+    raw Array<i8[]> = rawTypes(fields)
     LLVMStructSetBody(ty.raw, raw.data, raw.size as u32, 0)
+
+fn array(item LLVMType, count u32) LLVMType:
+    return asType(LLVMArrayType(item.raw, count))
+
+fn kind(ty LLVMType) i32:
+    return LLVMGetTypeKind(ty.raw)
+
+fn item(ty LLVMType) LLVMType:
+    return asType(LLVMGetElementType(ty.raw))
+
+fn bits(ty LLVMType) u32:
+    return LLVMGetIntTypeWidth(ty.raw)
+
+fn size(ty LLVMType) LLVMValue:
+    return asValue(LLVMSizeOf(ty.raw))

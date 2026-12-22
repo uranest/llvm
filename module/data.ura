@@ -1,20 +1,50 @@
-fn constInt(ty LLVMType, n u64) LLVMValue:
-    return asLLVMValue(LLVMConstInt(ty.raw, n, 0))
+fn int(ty LLVMType, n u64) LLVMValue:
+    return asValue(LLVMConstInt(ty.raw, n, 0))
 
-fn constReal(ty LLVMType, n f64) LLVMValue:
-    return asLLVMValue(LLVMConstReal(ty.raw, n))
+fn int(ty LLVMType, text String) LLVMValue:
+    return asValue(LLVMConstIntOfString(ty.raw, text.chars(), 10 as i8))
 
-fn constText(ty LLVMType, text String) LLVMValue:
-    return asLLVMValue(LLVMConstRealOfString(ty.raw, text.chars()))
+fn real(ty LLVMType, n f64) LLVMValue:
+    return asValue(LLVMConstReal(ty.raw, n))
 
-fn strPtr(text String) LLVMValue:
-    return asLLVMValue(LLVMBuildGlobalStringPtr(self.builder, text.chars(), ""))
+fn real(ty LLVMType, text String) LLVMValue:
+    return asValue(LLVMConstRealOfString(ty.raw, text.chars()))
+
+fn text(text String) LLVMValue:
+    return asValue(LLVMBuildGlobalStringPtr(self.builder, text.chars(), ""))
 
 fn global(ty LLVMType, name String) LLVMValue:
-    return asLLVMValue(LLVMAddGlobal(self.module, ty.raw, name.chars()))
+    return asValue(LLVMAddGlobal(self.module, ty.raw, name.chars()))
 
-fn nullPtr(ty LLVMType) LLVMValue:
-    return asLLVMValue(LLVMConstPointerNull(ty.raw))
+fn global(name String) LLVMValue:
+    return asValue(LLVMGetNamedGlobal(self.module, name.chars()))
+
+fn null(ty LLVMType) LLVMValue:
+    return asValue(LLVMConstPointerNull(ty.raw))
 
 fn zero(ty LLVMType) LLVMValue:
-    return asLLVMValue(LLVMConstNull(ty.raw))
+    return asValue(LLVMConstNull(ty.raw))
+
+fn chars(text String) LLVMValue:
+    return asValue(LLVMConstStringInContext(self.ctx, text.chars(), text.size as u32, 1))
+
+fn chars(text String, end bool) LLVMValue:
+    flag i32 = 0
+    if end:
+        flag = 1
+    return asValue(LLVMConstStringInContext(self.ctx, text.chars(), text.size as u32, flag))
+
+fn ptr(value LLVMValue, ty LLVMType) LLVMValue:
+    return asValue(LLVMConstBitCast(value.raw, ty.raw))
+
+fn bind(global LLVMValue, linkage i32):
+    LLVMSetLinkage(global.raw, linkage)
+
+fn local(global LLVMValue, on bool):
+    flag i32 = 0
+    if on:
+        flag = 1
+    LLVMSetThreadLocal(global.raw, flag)
+
+fn init(global LLVMValue, value LLVMValue):
+    LLVMSetInitializer(global.raw, value.raw)

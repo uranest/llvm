@@ -7,28 +7,28 @@ struct LLVMValue:
 struct LLVMBlock:
     raw i8[]
 
-fn asLLVMType(raw i8[]) LLVMType:
+fn asType(raw i8[]) LLVMType:
     item LLVMType
     item.raw = raw
     return item
 
-fn asLLVMValue(raw i8[]) LLVMValue:
+fn asValue(raw i8[]) LLVMValue:
     item LLVMValue
     item.raw = raw
     return item
 
-fn asLLVMBlock(raw i8[]) LLVMBlock:
+fn asBlock(raw i8[]) LLVMBlock:
     item LLVMBlock
     item.raw = raw
     return item
 
-fn rawLLVMTypes(items Array<LLVMType>) Array<i8[]>:
+fn rawTypes(items Array<LLVMType>) Array<i8[]>:
     out Array<i8[]>
     for i in Range::new(0, items.size):
         out.push(items[i].raw)
     return out
 
-fn rawLLVMValues(items Array<LLVMValue>) Array<i8[]>:
+fn rawValues(items Array<LLVMValue>) Array<i8[]>:
     out Array<i8[]>
     for i in Range::new(0, items.size):
         out.push(items[i].raw)

@@ -8,7 +8,7 @@
 
 <p align="center">
   LLVM bindings for <a href="https://github.com/uranest/ura">ura</a>.<br>
-  Build IR from Ura and write a <code>.ll</code> file.
+  Build IR from Ura, write a <code>.ll</code> file, and emit a native object.
 </p>
 
 ---
@@ -21,13 +21,13 @@ use "@/llvm"
 
 fn main() i32:
     llvm LLVM = LLVM::new("hello")
-    i32t LLVMType = llvm.intType(32)
+    i32t LLVMType = llvm.int(32)
     params Array<LLVMType>
-    fty LLVMType = llvm.fnType(i32t, params, False)
-    mainFn LLVMValue = llvm.addFn("main", fty)
+    fty LLVMType = llvm.func(i32t, params, False)
+    mainFn LLVMValue = llvm.func("main", fty)
     entry LLVMBlock = llvm.block(mainFn, "entry")
     llvm.at(entry)
-    llvm.ret(llvm.constInt(i32t, 0))
+    llvm.ret(llvm.int(i32t, 0))
     llvm.write("hello.ll")
     return 0
 ```
@@ -61,6 +61,8 @@ ref/              LLVMType, LLVMValue, LLVMBlock
 module/           LLVM builder
                   type.ura func.ura data.ura mem.ura
                   flow.ura math.ura cast.ura life.ura
+                  life also makes the target machine, checks the module,
+                  and emits an object file
 ```
 
 ## Used by

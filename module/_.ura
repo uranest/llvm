@@ -32,6 +32,7 @@ struct LLVM:
 
         LLVMInitializeX86TargetInfo()
         LLVMInitializeX86Target()
+        LLVMInitializeX86TargetMC()
         LLVMInitializeX86AsmPrinter()
         triple i8[] = LLVMGetDefaultTargetTriple()
         LLVMSetTarget(llvm.module, triple)

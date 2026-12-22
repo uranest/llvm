@@ -1,3 +1,18 @@
+fn layout() i8[]:
+    return LLVMGetModuleDataLayout(self.module)
+
+fn bytes(ty LLVMType) u64:
+    return LLVMABISizeOfType(self.layout(), ty.raw)
+
+fn align(ty LLVMType) u32:
+    return LLVMABIAlignmentOfType(self.layout(), ty.raw)
+
+fn layout(data i8[]):
+    LLVMSetModuleDataLayout(self.module, data)
+
+fn target(triple i8[]):
+    LLVMSetTarget(self.module, triple)
+
 fn verify() bool:
     err i8[] = []
     bad i32 = LLVMVerifyModule(self.module, llvm::returnStatus, &err)
@@ -19,3 +34,80 @@ fn write(path String) bool:
     if live:
         LLVMDisposeMessage(err)
     return bad == 0
+
+fn emit(machine i8[], path String, kind i32) bool:
+    err i8[] = []
+    bad i32 = LLVMTargetMachineEmitToFile(machine, self.module, path.chars(), kind, &err)
+    live bool = err != []
+    if live:
+        LLVMDisposeMessage(err)
+    return bad == 0
+
+fn optimize(level u32, size u32):
+    fpm i8[] = LLVMCreateFunctionPassManagerForModule(self.module)
+    mpm i8[] = LLVMCreatePassManager()
+    pmb i8[] = LLVMPassManagerBuilderCreate()
+    LLVMPassManagerBuilderSetOptLevel(pmb, level)
+    LLVMPassManagerBuilderSetSizeLevel(pmb, size)
+    LLVMPassManagerBuilderPopulateFunctionPassManager(pmb, fpm)
+    LLVMPassManagerBuilderPopulateModulePassManager(pmb, mpm)
+    LLVMPassManagerBuilderDispose(pmb)
+    LLVMInitializeFunctionPassManager(fpm)
+    func i8[] = LLVMGetFirstFunction(self.module)
+    while func != []:
+        LLVMRunFunctionPassManager(fpm, func)
+        func = LLVMGetNextFunction(func)
+    LLVMFinalizeFunctionPassManager(fpm)
+    LLVMRunPassManager(mpm, self.module)
+    LLVMDisposePassManager(fpm)
+    LLVMDisposePassManager(mpm)
+
+fn machine(level i32) i8[]:
+    triple i8[] = LLVMGetDefaultTargetTriple()
+    target i8[] = []
+    err i8[] = []
+    bad i32 = LLVMGetTargetFromTriple(triple, &target, &err)
+    live bool = err != []
+    if live:
+        LLVMDisposeMessage(err)
+    if bad != 0:
+        LLVMDisposeMessage(triple)
+        empty i8[] = []
+        return empty
+    built i8[] = LLVMCreateTargetMachine(target, triple, "", "", level, 2, 0)
+    data i8[] = LLVMCreateTargetDataLayout(built)
+    self.target(triple)
+    self.layout(data)
+    LLVMDisposeTargetData(data)
+    LLVMDisposeMessage(triple)
+    return built
+
+fn check() String:
+    err i8[] = []
+    bad i32 = LLVMVerifyModule(self.module, llvm::returnStatus, &err)
+    live bool = err != []
+    if bad == 0:
+        if live:
+            LLVMDisposeMessage(err)
+        empty String
+        return empty
+    msg String = "invalid LLVM module"
+    if live:
+        msg = err
+        LLVMDisposeMessage(err)
+    return msg
+
+fn emitText(machine i8[], path String, kind i32) String:
+    err i8[] = []
+    bad i32 = LLVMTargetMachineEmitToFile(machine, self.module, path.chars(), kind, &err)
+    live bool = err != []
+    if bad == 0:
+        if live:
+            LLVMDisposeMessage(err)
+        empty String
+        return empty
+    msg String = $"can't write {path}"
+    if live:
+        msg = err
+        LLVMDisposeMessage(err)
+    return msg

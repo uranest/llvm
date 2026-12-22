@@ -1,7 +1,7 @@
 fn alloca(ty LLVMType, name String) LLVMValue:
-    return asLLVMValue(LLVMBuildAlloca(self.builder, ty.raw, name.chars()))
+    return asValue(LLVMBuildAlloca(self.builder, ty.raw, name.chars()))
 
-fn allocaIn(block LLVMBlock, ty LLVMType, name String) LLVMValue:
+fn alloca(block LLVMBlock, ty LLVMType, name String) LLVMValue:
     here i8[] = LLVMGetInsertBlock(self.builder)
     first i8[] = LLVMGetFirstInstruction(block.raw)
     empty bool = first == []
@@ -11,20 +11,27 @@ fn allocaIn(block LLVMBlock, ty LLVMType, name String) LLVMValue:
         LLVMPositionBuilderBefore(self.builder, first)
     slot i8[] = LLVMBuildAlloca(self.builder, ty.raw, name.chars())
     LLVMPositionBuilderAtEnd(self.builder, here)
-    return asLLVMValue(slot)
+    return asValue(slot)
 
 fn load(ty LLVMType, ptr LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildLoad2(self.builder, ty.raw, ptr.raw, ""))
+    return asValue(LLVMBuildLoad2(self.builder, ty.raw, ptr.raw, ""))
+
+fn load(ty LLVMType, ptr LLVMValue, name String) LLVMValue:
+    return asValue(LLVMBuildLoad2(self.builder, ty.raw, ptr.raw, name.chars()))
 
 fn store(value LLVMValue, ptr LLVMValue):
     LLVMBuildStore(self.builder, value.raw, ptr.raw)
 
 fn gep(ty LLVMType, ptr LLVMValue, index Array<LLVMValue>) LLVMValue:
-    raw Array<i8[]> = rawLLVMValues(index)
-    return asLLVMValue(LLVMBuildInBoundsGEP2(self.builder, ty.raw, ptr.raw, raw.data, raw.size as u32, ""))
+    raw Array<i8[]> = rawValues(index)
+    return asValue(LLVMBuildInBoundsGEP2(self.builder, ty.raw, ptr.raw, raw.data, raw.size as u32, ""))
 
-fn fieldPtr(ty LLVMType, ptr LLVMValue, index u32) LLVMValue:
-    return asLLVMValue(LLVMBuildStructGEP2(self.builder, ty.raw, ptr.raw, index, ""))
+fn gep(ty LLVMType, ptr LLVMValue, index Array<LLVMValue>, name String) LLVMValue:
+    raw Array<i8[]> = rawValues(index)
+    return asValue(LLVMBuildInBoundsGEP2(self.builder, ty.raw, ptr.raw, raw.data, raw.size as u32, name.chars()))
+
+fn field(ty LLVMType, ptr LLVMValue, index u32) LLVMValue:
+    return asValue(LLVMBuildStructGEP2(self.builder, ty.raw, ptr.raw, index, ""))
 
 fn memcpy(dst LLVMValue, src LLVMValue, size LLVMValue):
     LLVMBuildMemCpy(self.builder, dst.raw, 1, src.raw, 1, size.raw)
@@ -32,19 +39,19 @@ fn memcpy(dst LLVMValue, src LLVMValue, size LLVMValue):
 fn memset(ptr LLVMValue, value LLVMValue, size LLVMValue):
     LLVMBuildMemSet(self.builder, ptr.raw, value.raw, size.raw, 1)
 
-fn argcSlot() LLVMValue:
+fn argc() LLVMValue:
     found i8[] = LLVMGetNamedGlobal(self.module, "ura_argc")
     if found != []:
-        return asLLVMValue(found)
+        return asValue(found)
     g i8[] = LLVMAddGlobal(self.module, LLVMInt32TypeInContext(self.ctx), "ura_argc")
     LLVMSetInitializer(g, LLVMConstInt(LLVMInt32TypeInContext(self.ctx), 0, 0))
-    return asLLVMValue(g)
+    return asValue(g)
 
-fn argvSlot() LLVMValue:
+fn argv() LLVMValue:
     found i8[] = LLVMGetNamedGlobal(self.module, "ura_argv")
     if found != []:
-        return asLLVMValue(found)
+        return asValue(found)
     ty i8[] = LLVMPointerType(LLVMPointerType(LLVMInt8TypeInContext(self.ctx), 0), 0)
     g i8[] = LLVMAddGlobal(self.module, ty, "ura_argv")
     LLVMSetInitializer(g, LLVMConstPointerNull(ty))
-    return asLLVMValue(g)
+    return asValue(g)

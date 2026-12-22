@@ -120,3 +120,56 @@ proto LLVMConstNull(ty i8[]) i8[]
 proto LLVMBuildPtrToInt(builder i8[], value i8[], ty i8[], name i8[]) i8[]
 proto LLVMBuildMemCpy(builder i8[], dst i8[], dst_align u32, src i8[], src_align u32, size i8[]) i8[]
 proto LLVMBuildMemSet(builder i8[], ptr i8[], value i8[], size i8[], align u32) i8[]
+
+proto LLVMConstIntOfString(ty i8[], text i8[], radix i8) i8[]
+proto LLVMGetTypeKind(ty i8[]) i32
+proto LLVMTypeOf(value i8[]) i8[]
+proto LLVMGetElementType(ty i8[]) i8[]
+proto LLVMMoveBasicBlockAfter(block i8[], pos i8[])
+proto LLVMConstStringInContext(ctx i8[], text i8[], len u32, noNull i32) i8[]
+proto LLVMSetLinkage(global i8[], linkage i32)
+proto LLVMSizeOf(ty i8[]) i8[]
+proto LLVMArrayType(item i8[], count u32) i8[]
+proto LLVMHalfTypeInContext(ctx i8[]) i8[]
+proto LLVMX86FP80TypeInContext(ctx i8[]) i8[]
+proto LLVMFP128TypeInContext(ctx i8[]) i8[]
+proto LLVMBuildBinOp(builder i8[], op i32, left i8[], right i8[], name i8[]) i8[]
+proto LLVMGetIntTypeWidth(ty i8[]) u32
+proto LLVMBuildZExtOrBitCast(builder i8[], value i8[], ty i8[], name i8[]) i8[]
+proto LLVMBuildUnreachable(builder i8[]) i8[]
+proto LLVMConstBitCast(value i8[], ty i8[]) i8[]
+proto LLVMSetThreadLocal(global i8[], local i32)
+proto LLVMGetTargetFromTriple(triple i8[], target &i8[], err &i8[]) i32
+proto LLVMCreateTargetMachine(target i8[], triple i8[], cpu i8[], features i8[], level i32, reloc i32, model i32) i8[]
+proto LLVMCreateTargetDataLayout(machine i8[]) i8[]
+proto LLVMSetModuleDataLayout(module i8[], layout i8[])
+proto LLVMDisposeTargetData(layout i8[])
+proto LLVMDisposeTargetMachine(machine i8[])
+proto LLVMTargetMachineEmitToFile(machine i8[], module i8[], path i8[], kind i32, err &i8[]) i32
+proto LLVMGetModuleDataLayout(module i8[]) i8[]
+proto LLVMABISizeOfType(layout i8[], ty i8[]) u64
+proto LLVMABIAlignmentOfType(layout i8[], ty i8[]) u32
+proto LLVMCreatePassManager() i8[]
+proto LLVMCreateFunctionPassManagerForModule(module i8[]) i8[]
+proto LLVMPassManagerBuilderCreate() i8[]
+proto LLVMPassManagerBuilderDispose(pmb i8[])
+proto LLVMPassManagerBuilderSetOptLevel(pmb i8[], level u32)
+proto LLVMPassManagerBuilderSetSizeLevel(pmb i8[], size u32)
+proto LLVMPassManagerBuilderPopulateFunctionPassManager(pmb i8[], pm i8[])
+proto LLVMPassManagerBuilderPopulateModulePassManager(pmb i8[], pm i8[])
+proto LLVMInitializeFunctionPassManager(pm i8[]) i32
+proto LLVMRunFunctionPassManager(pm i8[], func i8[]) i32
+proto LLVMFinalizeFunctionPassManager(pm i8[]) i32
+proto LLVMRunPassManager(pm i8[], module i8[]) i32
+proto LLVMDisposePassManager(pm i8[])
+proto LLVMGetFirstFunction(module i8[]) i8[]
+proto LLVMGetNextFunction(func i8[]) i8[]
+proto LLVMGetEntryBasicBlock(func i8[]) i8[]
+proto LLVMGetNextInstruction(inst i8[]) i8[]
+proto LLVMGetInstructionOpcode(inst i8[]) i32
+proto LLVMBuildFPCast(builder i8[], value i8[], ty i8[], name i8[]) i8[]
+proto LLVMBuildCast(builder i8[], op i32, value i8[], ty i8[], name i8[]) i8[]
+proto LLVMBuildIntCast2(builder i8[], value i8[], ty i8[], signed i32, name i8[]) i8[]
+proto LLVMBuildSelect(builder i8[], cond i8[], yes i8[], no i8[], name i8[]) i8[]
+proto LLVMInitializeX86TargetMC()
+

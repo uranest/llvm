@@ -1,15 +1,18 @@
 fn ret(value LLVMValue):
     LLVMBuildRet(self.builder, value.raw)
 
-fn retVoid():
+fn ret():
     LLVMBuildRetVoid(self.builder)
 
 fn br(dest LLVMBlock):
     LLVMBuildBr(self.builder, dest.raw)
 
-fn condBr(cond LLVMValue, thenBb LLVMBlock, elseBb LLVMBlock):
+fn br(cond LLVMValue, thenBb LLVMBlock, elseBb LLVMBlock):
     LLVMBuildCondBr(self.builder, cond.raw, thenBb.raw, elseBb.raw)
 
 fn call(ty LLVMType, func LLVMValue, args Array<LLVMValue>) LLVMValue:
-    raw Array<i8[]> = rawLLVMValues(args)
-    return asLLVMValue(LLVMBuildCall2(self.builder, ty.raw, func.raw, raw.data, raw.size as u32, ""))
+    raw Array<i8[]> = rawValues(args)
+    return asValue(LLVMBuildCall2(self.builder, ty.raw, func.raw, raw.data, raw.size as u32, ""))
+
+fn stop():
+    LLVMBuildUnreachable(self.builder)

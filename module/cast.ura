@@ -1,20 +1,35 @@
 fn trunc(value LLVMValue, ty LLVMType) LLVMValue:
-    return asLLVMValue(LLVMBuildTrunc(self.builder, value.raw, ty.raw, ""))
+    return asValue(LLVMBuildTrunc(self.builder, value.raw, ty.raw, ""))
 
 fn zext(value LLVMValue, ty LLVMType) LLVMValue:
-    return asLLVMValue(LLVMBuildZExt(self.builder, value.raw, ty.raw, ""))
+    return asValue(LLVMBuildZExt(self.builder, value.raw, ty.raw, ""))
 
 fn sext(value LLVMValue, ty LLVMType) LLVMValue:
-    return asLLVMValue(LLVMBuildSExt(self.builder, value.raw, ty.raw, ""))
+    return asValue(LLVMBuildSExt(self.builder, value.raw, ty.raw, ""))
 
-fn bitcast(value LLVMValue, ty LLVMType) LLVMValue:
-    return asLLVMValue(LLVMBuildBitCast(self.builder, value.raw, ty.raw, ""))
+fn cast(value LLVMValue, ty LLVMType) LLVMValue:
+    return asValue(LLVMBuildBitCast(self.builder, value.raw, ty.raw, ""))
 
 fn fptosi(value LLVMValue, ty LLVMType) LLVMValue:
-    return asLLVMValue(LLVMBuildFPToSI(self.builder, value.raw, ty.raw, ""))
+    return asValue(LLVMBuildFPToSI(self.builder, value.raw, ty.raw, ""))
 
 fn sitofp(value LLVMValue, ty LLVMType) LLVMValue:
-    return asLLVMValue(LLVMBuildSIToFP(self.builder, value.raw, ty.raw, ""))
+    return asValue(LLVMBuildSIToFP(self.builder, value.raw, ty.raw, ""))
 
 fn ptrtoint(value LLVMValue, ty LLVMType) LLVMValue:
-    return asLLVMValue(LLVMBuildPtrToInt(self.builder, value.raw, ty.raw, ""))
+    return asValue(LLVMBuildPtrToInt(self.builder, value.raw, ty.raw, ""))
+
+fn fp(value LLVMValue, ty LLVMType) LLVMValue:
+    return asValue(LLVMBuildFPCast(self.builder, value.raw, ty.raw, ""))
+
+fn cast(op i32, value LLVMValue, ty LLVMType) LLVMValue:
+    return asValue(LLVMBuildCast(self.builder, op, value.raw, ty.raw, ""))
+
+fn cast(value LLVMValue, ty LLVMType, signed bool) LLVMValue:
+    flag i32 = 0
+    if signed:
+        flag = 1
+    return asValue(LLVMBuildIntCast2(self.builder, value.raw, ty.raw, flag, ""))
+
+fn wide(value LLVMValue, ty LLVMType) LLVMValue:
+    return asValue(LLVMBuildZExtOrBitCast(self.builder, value.raw, ty.raw, ""))

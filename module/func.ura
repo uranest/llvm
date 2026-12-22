@@ -1,23 +1,53 @@
-fn addFn(name String, ty LLVMType) LLVMValue:
+fn func(name String, ty LLVMType) LLVMValue:
     found i8[] = LLVMGetNamedFunction(self.module, name.chars())
     if found != []:
-        return asLLVMValue(found)
-    return asLLVMValue(LLVMAddFunction(self.module, name.chars(), ty.raw))
+        return asValue(found)
+    return asValue(LLVMAddFunction(self.module, name.chars(), ty.raw))
+
+fn func(name String) LLVMValue:
+    return asValue(LLVMGetNamedFunction(self.module, name.chars()))
 
 fn block(func LLVMValue, name String) LLVMBlock:
-    return asLLVMBlock(LLVMAppendBasicBlockInContext(self.ctx, func.raw, name.chars()))
+    return asBlock(LLVMAppendBasicBlockInContext(self.ctx, func.raw, name.chars()))
 
 fn at(block LLVMBlock):
     LLVMPositionBuilderAtEnd(self.builder, block.raw)
 
+fn before(inst LLVMValue):
+    LLVMPositionBuilderBefore(self.builder, inst.raw)
+
 fn param(func LLVMValue, index u32) LLVMValue:
-    return asLLVMValue(LLVMGetParam(func.raw, index))
+    return asValue(LLVMGetParam(func.raw, index))
 
 fn here() LLVMBlock:
-    return asLLVMBlock(LLVMGetInsertBlock(self.builder))
+    return asBlock(LLVMGetInsertBlock(self.builder))
 
 fn parent() LLVMValue:
-    return asLLVMValue(LLVMGetBasicBlockParent(self.here().raw))
+    return asValue(LLVMGetBasicBlockParent(self.here().raw))
 
 fn closed() bool:
     return LLVMGetBasicBlockTerminator(self.here().raw) != []
+
+fn first() LLVMValue:
+    return asValue(LLVMGetFirstFunction(self.module))
+
+fn next(func LLVMValue) LLVMValue:
+    return asValue(LLVMGetNextFunction(func.raw))
+
+fn entry(func LLVMValue) LLVMBlock:
+    return asBlock(LLVMGetEntryBasicBlock(func.raw))
+
+fn head(block LLVMBlock) LLVMValue:
+    return asValue(LLVMGetFirstInstruction(block.raw))
+
+fn after(inst LLVMValue) LLVMValue:
+    return asValue(LLVMGetNextInstruction(inst.raw))
+
+fn opcode(inst LLVMValue) i32:
+    return LLVMGetInstructionOpcode(inst.raw)
+
+fn move(block LLVMBlock, pos LLVMBlock):
+    LLVMMoveBasicBlockAfter(block.raw, pos.raw)
+
+fn type(value LLVMValue) LLVMType:
+    return asType(LLVMTypeOf(value.raw))

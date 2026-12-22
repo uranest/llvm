@@ -1,65 +1,71 @@
 fn add(left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildAdd(self.builder, left.raw, right.raw, ""))
+    return asValue(LLVMBuildAdd(self.builder, left.raw, right.raw, ""))
 
 fn sub(left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildSub(self.builder, left.raw, right.raw, ""))
+    return asValue(LLVMBuildSub(self.builder, left.raw, right.raw, ""))
 
 fn mul(left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildMul(self.builder, left.raw, right.raw, ""))
+    return asValue(LLVMBuildMul(self.builder, left.raw, right.raw, ""))
 
 fn sdiv(left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildSDiv(self.builder, left.raw, right.raw, ""))
+    return asValue(LLVMBuildSDiv(self.builder, left.raw, right.raw, ""))
 
 fn udiv(left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildUDiv(self.builder, left.raw, right.raw, ""))
+    return asValue(LLVMBuildUDiv(self.builder, left.raw, right.raw, ""))
 
 fn srem(left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildSRem(self.builder, left.raw, right.raw, ""))
+    return asValue(LLVMBuildSRem(self.builder, left.raw, right.raw, ""))
 
 fn urem(left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildURem(self.builder, left.raw, right.raw, ""))
+    return asValue(LLVMBuildURem(self.builder, left.raw, right.raw, ""))
 
-fn bitAnd(left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildAnd(self.builder, left.raw, right.raw, ""))
+fn band(left LLVMValue, right LLVMValue) LLVMValue:
+    return asValue(LLVMBuildAnd(self.builder, left.raw, right.raw, ""))
 
-fn bitOr(left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildOr(self.builder, left.raw, right.raw, ""))
+fn bor(left LLVMValue, right LLVMValue) LLVMValue:
+    return asValue(LLVMBuildOr(self.builder, left.raw, right.raw, ""))
 
 fn xor(left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildXor(self.builder, left.raw, right.raw, ""))
+    return asValue(LLVMBuildXor(self.builder, left.raw, right.raw, ""))
 
 fn shl(left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildShl(self.builder, left.raw, right.raw, ""))
+    return asValue(LLVMBuildShl(self.builder, left.raw, right.raw, ""))
 
 fn ashr(left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildAShr(self.builder, left.raw, right.raw, ""))
+    return asValue(LLVMBuildAShr(self.builder, left.raw, right.raw, ""))
 
 fn lshr(left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildLShr(self.builder, left.raw, right.raw, ""))
+    return asValue(LLVMBuildLShr(self.builder, left.raw, right.raw, ""))
 
 fn neg(value LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildNeg(self.builder, value.raw, ""))
+    return asValue(LLVMBuildNeg(self.builder, value.raw, ""))
 
 fn bnot(value LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildNot(self.builder, value.raw, ""))
+    return asValue(LLVMBuildNot(self.builder, value.raw, ""))
 
 fn icmp(pred i32, left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildICmp(self.builder, pred, left.raw, right.raw, ""))
+    return asValue(LLVMBuildICmp(self.builder, pred, left.raw, right.raw, ""))
 
 fn fadd(left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildFAdd(self.builder, left.raw, right.raw, ""))
+    return asValue(LLVMBuildFAdd(self.builder, left.raw, right.raw, ""))
 
 fn fsub(left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildFSub(self.builder, left.raw, right.raw, ""))
+    return asValue(LLVMBuildFSub(self.builder, left.raw, right.raw, ""))
 
 fn fmul(left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildFMul(self.builder, left.raw, right.raw, ""))
+    return asValue(LLVMBuildFMul(self.builder, left.raw, right.raw, ""))
 
 fn fdiv(left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildFDiv(self.builder, left.raw, right.raw, ""))
+    return asValue(LLVMBuildFDiv(self.builder, left.raw, right.raw, ""))
 
 fn fneg(value LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildFNeg(self.builder, value.raw, ""))
+    return asValue(LLVMBuildFNeg(self.builder, value.raw, ""))
 
 fn fcmp(pred i32, left LLVMValue, right LLVMValue) LLVMValue:
-    return asLLVMValue(LLVMBuildFCmp(self.builder, pred, left.raw, right.raw, ""))
+    return asValue(LLVMBuildFCmp(self.builder, pred, left.raw, right.raw, ""))
+
+fn op(op i32, left LLVMValue, right LLVMValue) LLVMValue:
+    return asValue(LLVMBuildBinOp(self.builder, op, left.raw, right.raw, ""))
+
+fn pick(cond LLVMValue, yes LLVMValue, no LLVMValue) LLVMValue:
+    return asValue(LLVMBuildSelect(self.builder, cond.raw, yes.raw, no.raw, ""))
