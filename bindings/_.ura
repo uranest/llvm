@@ -27,8 +27,9 @@ use "@/core"
 @elif has("LLVM"):
     link "LLVM"
 @else:
-    io::err("llvm: library not found\n")
+    use "../missing"
 @end
+
 
 proto LLVMContextCreate() i8[]
 proto LLVMContextDispose(ctx i8[])

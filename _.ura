@@ -4,5 +4,5 @@ use "@/core"
     use "./bindings"
     use "./module"
 @else:
-    io::err("llvm: library not found\n")
+    use "./missing"
 @end

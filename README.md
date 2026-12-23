@@ -50,7 +50,9 @@ make          # install LLVM if it is missing, any OS and arch
 make check
 ```
 
-If LLVM is missing, the package prints `llvm: library not found` and skips the bindings.
+`ura install` installs the Ura package. The C library is installed by `make` in that package folder. If the C library is missing, the package prints the full folder path and the command to copy: `make -C` followed by that path.
+
+If LLVM is missing, the package prints the full folder path and `make -C` with that path, then skips the bindings.
 
 ## Layout
 
